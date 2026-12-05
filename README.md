@@ -6,6 +6,12 @@ Este repositorio contiene **solo la estructura y las funciones**. No incluye dat
 
 Surgió en la Cátedra Nacional «Ingeniería y paz en Colombia» de la Universidad Nacional de Colombia, sede Medellín (Grupo 24, 2026-2).
 
+## Cómo se ve
+
+![Pantallas de inicio, guía de llegada y pares acompañantes del boceto](capturas/capturas-boceto.png)
+
+*Inicio, guía de llegada y pares acompañantes, con los textos de relleno del boceto.*
+
 ## Qué hace
 
 | Pantalla | Función |
