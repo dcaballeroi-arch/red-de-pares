@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Red de Pares · boceto</title>
+<style>
+:root{--bg:#f2f5f4;--surface:#fff;--ink:#16262e;--mute:#566a70;--line:#d3dcdc;--acc:#0b7a68;--acc-ink:#fff;--stop:#f0b429;--note:#fff6d6;--note-ink:#4a3b00;--ok:#0b7a68;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--surface:#17262c;--ink:#e8f0ef;--mute:#9db1b4;--line:#2c4047;--acc:#4fd1b8;--acc-ink:#07241f;--stop:#f0b429;--note:#3a3110;--note-ink:#f6e7a8;--ok:#4fd1b8}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--surface:#17262c;--ink:#e8f0ef;--mute:#9db1b4;--line:#2c4047;--acc:#4fd1b8;--acc-ink:#07241f;--stop:#f0b429;--note:#3a3110;--note-ink:#f6e7a8;--ok:#4fd1b8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:520px;margin:0 auto;padding:0 18px 96px}
+header{padding:20px 0 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+.rv{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.rv[aria-pressed="true"]{background:var(--note);color:var(--note-ink);border-color:var(--stop)}
+h2{font-size:21px;margin:18px 0 4px;font-weight:800}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+.view{display:none}.view.on{display:block}
+.rev{display:none;background:var(--note);color:var(--note-ink);border-left:4px solid var(--stop);padding:10px 12px;margin:14px 0;font-size:14px;border-radius:0 8px 8px 0}
+body.review .rev{display:block}.rev b{display:block;margin-bottom:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+/* ruta */
+.route{list-style:none;margin:16px 0 4px;padding:0;position:relative}
+.route:before{content:"";position:absolute;left:13px;top:12px;bottom:12px;width:4px;background:var(--line);border-radius:2px}
+.route li{position:relative;padding:8px 0 8px 46px}
+.route input{position:absolute;opacity:0}
+.route label{display:block;cursor:pointer;font-weight:600}
+.route label:before{content:"";position:absolute;left:3px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:4px solid var(--acc)}
+.route input:checked+label:before{background:var(--stop);border-color:var(--stop);box-shadow:0 0 0 3px var(--surface) inset}
+.route input:checked+label{color:var(--mute);text-decoration:line-through}
+.route input:focus-visible+label:before{outline:3px solid var(--ink);outline-offset:2px}
+.route small{display:block;font-weight:400;color:var(--mute)}
+.prog{font-size:14px;color:var(--mute);margin:6px 0 0}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);margin-top:18px}
+.quick button{background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;text-align:left;font:600 16px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.quick button:nth-child(odd){border-right:1px solid var(--line);padding-right:10px}.quick button:nth-child(even){padding-left:14px}
+.quick span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+/* listas */
+.row{border-bottom:1px solid var(--line);padding:14px 0}
+.row:first-of-type{border-top:1px solid var(--line)}
+details.row summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.row summary::-webkit-details-marker{display:none}
+details.row summary:after{content:"+";color:var(--acc);font-weight:800}
+details[open].row summary:after{content:"–"}
+.pend{color:var(--mute);font-size:13px;border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.on{background:var(--stop);color:#2b2100}
+.btn:focus-visible,.rv:focus-visible,.nav button:focus-visible,.quick button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meta h3{margin:0;font-size:17px}
+.badge{font-size:12px;color:var(--ok);font-weight:600}
+.ava{width:42px;height:42px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:800;flex:none}
+.who{display:flex;gap:12px;align-items:center}
+a{color:var(--acc)}
+.calm{border-left:4px solid var(--acc);padding:2px 0 2px 12px;margin:14px 0}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav div{display:flex;width:100%;max-width:520px}
+.nav button{flex:1;background:none;border:0;padding:10px 2px 9px;font:600 12px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
+.nav button b{display:block;font-size:19px;line-height:1.2}
+.nav button[aria-current="page"]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.modal.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--ink);margin:8px 0}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%;z-index:6}
+.toast.on{display:block}
+@media (prefers-reduced-motion:no-preference){.view.on{animation:f .18s ease-out}@keyframes f{from{opacity:.4}to{opacity:1}}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b7a68">
+<link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+<div class="app">
+<header>
+  <div><h1>Red de Pares</h1><p class="sub">Boceto · completa los textos entre [corchetes]</p></div>
+  <button class="rv" id="rv" aria-pressed="false">Modo revisión</button>
+</header>
+
+<main>
+<!-- BOCETO: los textos entre [corchetes] se reemplazan con información verificada de cada institución.
+     No incluyas datos personales ni citas de participantes. -->
+<section class="view on" id="inicio" aria-label="Inicio">
+  <h2>Llegaste. Vamos por partes.</h2>
+  <p class="mute">Información, personas y actividades para que la ciudad nueva se sienta más cercana.</p>
+  <ul class="route" id="route">
+    <li><input type="checkbox" id="s1"><label for="s1">Conocer tu campus<small>[Nombres de los campus o sedes]</small></label></li>
+    <li><input type="checkbox" id="s2"><label for="s2">Averiguar el apoyo de transporte<small>Ayuda con los pasajes diarios</small></label></li>
+    <li><input type="checkbox" id="s3"><label for="s3">Anotarte a una actividad<small>Para conocer a otros estudiantes</small></label></li>
+    <li><input type="checkbox" id="s4"><label for="s4">Escribirle a un par<small>Alguien que ya pasó por tu llegada</small></label></li>
+  </ul>
+  <p class="prog" id="prog" aria-live="polite">0 de 4 paradas</p>
+  <div class="quick">
+    <button data-go="guia">Guía de llegada<span>Transporte, comida, apoyos</span></button>
+    <button data-go="actividades">Actividades<span>Encuentros y estudio</span></button>
+    <button data-go="pares">Pares<span>Quién te puede orientar</span></button>
+    <button data-go="apoyo">Apoyo<span>Si te sientes abrumado</span></button>
+  </div>
+  <button class="btn" id="op" style="margin-top:16px;width:100%">Dar mi opinión sobre la app</button>
+  <aside class="rev"><b>Qué validar con la comunidad</b>¿Las cuatro paradas son las correctas para los primeros días? ¿Qué falta al llegar?</aside>
+</section>
+
+<section class="view" id="guia" aria-label="Guía de llegada">
+  <h2>Guía de llegada</h2>
+  <p class="mute">Lo básico para moverte y resolver el día a día.</p>
+  <details class="row" open><summary>Transporte</summary><p>[Cómo moverse entre la vivienda y los campus: transporte público, rutas institucionales y apoyos o descuentos para estudiantes, con requisitos.]</p><p class="pend">Fuente: [enlace oficial] · Revisado: [fecha]</p></details>
+  <details class="row"><summary>Comida</summary><p>[Apoyos de alimentación de la institución y cómo se solicitan.]</p><p class="pend">Fuente: [enlace oficial] · Revisado: [fecha]</p></details>
+  <details class="row"><summary>Alojamiento</summary><p>[Apoyos o recomendaciones de alojamiento y cómo se solicitan.]</p><p class="pend">Fuente: [enlace oficial] · Revisado: [fecha]</p></details>
+  <details class="row"><summary>Apoyos de la institución</summary><p>[Servicios de bienestar: acompañamiento, salud, cultura, deporte y apoyo socioeconómico.]</p><p>[Contacto institucional: correo o teléfono de la dependencia, nunca de una persona.]</p><p class="pend">Fuente: [enlace oficial] · Revisado: [fecha]</p></details>
+  <details class="row"><summary>Los campus</summary><p>[Campus o sedes y cómo llegar entre ellos.]</p><p class="pend">Fuente: [enlace oficial] · Revisado: [fecha]</p></details>
+  <aside class="rev"><b>Qué validar con la comunidad</b>¿Qué información necesitaron al llegar y no encontraron? ¿Qué apoyos conocen y usan? Cada dato debe tener fuente y fecha de revisión.</aside>
+</section>
+
+<section class="view" id="actividades" aria-label="Actividades">
+  <h2>Actividades</h2>
+  <p class="mute">Espacios para conocer gente. Anotarte no te obliga a nada.</p>
+  <div class="row"><div class="meta"><div><h3>[Actividad 1] <span class="tag">Ejemplo</span></h3><span class="mute">[Día, hora · lugar]</span></div><button class="btn alt act" data-n="Actividad 1">Me interesa</button></div></div>
+  <div class="row"><div class="meta"><div><h3>[Actividad 2] <span class="tag">Ejemplo</span></h3><span class="mute">[Día, hora · lugar]</span></div><button class="btn alt act" data-n="Actividad 2">Me interesa</button></div></div>
+  <div class="row"><div class="meta"><div><h3>[Actividad 3] <span class="tag">Ejemplo</span></h3><span class="mute">[Día, hora · lugar]</span></div><button class="btn alt act" data-n="Actividad 3">Me interesa</button></div></div>
+  <p class="prog" id="cnt" aria-live="polite">Aún no te anotaste a ninguna.</p>
+  <aside class="rev"><b>Qué validar con la comunidad</b>¿Qué actividades les servirían? ¿Quién las organiza y con qué recursos?</aside>
+</section>
+
+<section class="view" id="pares" aria-label="Pares">
+  <h2>Pares acompañantes</h2>
+  <p class="mute">Estudiantes que se ofrecen a orientar. Es voluntario: no hay créditos ni deudas.</p>
+  <div class="row"><div class="meta"><div class="who"><div class="ava">P</div><div><h3>[Par de ejemplo 1] <span class="tag">Ejemplo</span></h3><span class="mute">[Carrera · semestre]</span><br><span class="badge">✓ Correo institucional verificado</span></div></div><button class="btn alt wr" data-n="este par">Escribir</button></div><p class="mute">Te puede orientar en: [temas].</p></div>
+  <div class="row"><div class="meta"><div class="who"><div class="ava">P</div><div><h3>[Par de ejemplo 2] <span class="tag">Ejemplo</span></h3><span class="mute">[Carrera · semestre]</span><br><span class="badge">✓ Correo institucional verificado</span></div></div><button class="btn alt wr" data-n="este par">Escribir</button></div><p class="mute">Te puede orientar en: [temas].</p></div>
+  <aside class="rev"><b>Qué validar con la comunidad</b>¿Qué datos de un par necesitan ver para confiar? ¿Emparejar por región o por carrera? Muestra solo los datos que cada par aceptó compartir por escrito.</aside>
+</section>
+
+<section class="view" id="apoyo" aria-label="Apoyo">
+  <h2>Apoyo</h2>
+  <div class="calm"><p>Estar lejos de casa pesa a veces, y hablarlo ayuda. Este espacio acompaña, pero no reemplaza la atención profesional de la institución.</p></div>
+  <div class="row"><div class="meta"><div><h3>Hablar con un par</h3><span class="mute">Alguien que ya pasó por una llegada parecida.</span></div><button class="btn wr" data-n="un par">Escribir</button></div></div>
+  <div class="row"><div class="meta"><div><h3>Ir a bienestar</h3><span class="mute">Acompañamiento y salud de la institución.</span></div><button class="btn alt" id="bien">Ver contacto</button></div><p id="bt" hidden>[Contacto de la dependencia de bienestar y horario de atención.]</p></div>
+  <p class="mute">Si es una emergencia, llama a [línea de emergencias local].</p>
+  <aside class="rev"><b>Qué validar con la comunidad</b>¿A quién acuden cuando se sienten mal? Confirmar con la institución el canal correcto para pedir acompañamiento.</aside>
+</section>
+</main>
+</div>
+
+<nav class="nav" aria-label="Secciones"><div>
+  <button data-go="inicio" aria-current="page"><b>⌂</b>Inicio</button>
+  <button data-go="guia"><b>🧭</b>Guía</button>
+  <button data-go="actividades"><b>📅</b>Actividades</button>
+  <button data-go="pares"><b>👥</b>Pares</button>
+  <button data-go="apoyo"><b>♡</b>Apoyo</button>
+</div></nav>
+
+<div class="modal" id="m" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheet">
+  <h3 id="mt" style="margin:0">Escribir</h3>
+  <textarea id="msg" aria-label="Mensaje"></textarea>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn alt" id="mc">Cancelar</button><button class="btn" id="ms">Enviar mensaje</button></div>
+</div></div>
+<div class="modal" id="mo" role="dialog" aria-modal="true" aria-labelledby="mot"><div class="sheet" style="max-height:90vh;overflow:auto">
+  <h3 id="mot" style="margin:0">Tu opinión sobre esta versión</h3>
+  <p class="mute">Es un borrador y nos ayudas a mejorarlo. Al enviar se abre tu correo: el equipo verá tu dirección, pero en el proyecto usará solo un código.</p>
+  <label for="o1"><b>Qué funcionó (+)</b></label><textarea id="o1" style="min-height:60px"></textarea>
+  <label for="o2"><b>Qué debe cambiar (–)</b></label><textarea id="o2" style="min-height:60px"></textarea>
+  <label for="o3"><b>Dudas (?)</b></label><textarea id="o3" style="min-height:60px"></textarea>
+  <label for="o4"><b>Ideas (!)</b></label><textarea id="o4" style="min-height:60px"></textarea>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn alt" id="oc">Cancelar</button><button class="btn" id="os">Enviar por correo</button></div>
+</div></div>
+<div class="toast" id="t" role="status"></div>
+
+<script>
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function go(id){$$('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});$$('.nav button').forEach(function(b){if(b.dataset.go===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo(0,0)}
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go)})});
+$('#rv').addEventListener('click',function(){var on=document.body.classList.toggle('review');this.setAttribute('aria-pressed',on)});
+function prog(){var c=$$('#route input:checked').length;$('#prog').textContent=c+' de 4 paradas'+(c===4?' · ¡Listo, primera semana resuelta!':'')}
+$$('#route input').forEach(function(i){i.addEventListener('change',prog)});
+var anotadas=0;
+$$('.act').forEach(function(b){b.addEventListener('click',function(){var on=b.classList.toggle('on');b.classList.toggle('alt',!on);b.textContent=on?'Anotado ✓':'Me interesa';anotadas+=on?1:-1;$('#cnt').textContent=anotadas?('Te anotaste a '+anotadas+(anotadas===1?' actividad.':' actividades.')):'Aún no te anotaste a ninguna.'})});
+var tt;function toast(x){var t=$('#t');t.textContent=x;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)}
+$$('.wr').forEach(function(b){b.addEventListener('click',function(){$('#mt').textContent='Escribir a '+b.dataset.n;$('#msg').value='Hola, acabo de llegar a la ciudad y me gustaría que me orientaras con algunas cosas. Gracias.';$('#m').classList.add('on');$('#msg').focus()})});
+$('#mc').addEventListener('click',function(){$('#m').classList.remove('on')});
+$('#ms').addEventListener('click',function(){$('#m').classList.remove('on');toast('Es un prototipo: el mensaje no se envió a nadie.')});
+$('#bien').addEventListener('click',function(){$('#bt').hidden=false});
+// Correo que recibe las opiniones: usa uno del proyecto, no uno personal.
+var OPINION='';
+$('#op').addEventListener('click',function(){$('#mo').classList.add('on');$('#o1').focus()});
+$('#oc').addEventListener('click',function(){$('#mo').classList.remove('on')});
+$('#os').addEventListener('click',function(){if(!OPINION){$('#mo').classList.remove('on');toast('Falta configurar el correo de opiniones (variable OPINION).');return}var t=['Funcionó (+): '+$('#o1').value,'Debe cambiar (–): '+$('#o2').value,'Dudas (?): '+$('#o3').value,'Ideas (!): '+$('#o4').value].join('\n\n');location.href='mailto:'+OPINION+'?subject='+encodeURIComponent('Opinión Red de Pares')+'&body='+encodeURIComponent(t);$('#mo').classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('#m').classList.remove('on');$('#mo').classList.remove('on')}});
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js")})}</script>
+</body>
+</html>
